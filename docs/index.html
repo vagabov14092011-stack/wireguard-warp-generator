@@ -1,372 +1,219 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WARP WireGuard Config Generator</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
-    <style>
-        :root {
-            --pico-font-size: 16px;
-        }
-        body {
-            padding: 1rem;
-        }
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-        header {
-            text-align: center;
-            margin-bottom: 2rem;
-        }
-        header p {
-            color: var(--pico-muted-color);
-        }
-        .config-output {
-            font-family: monospace;
-            white-space: pre;
-            resize: vertical;
-            min-height: 200px;
-        }
-        .button-group {
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-        }
-        .button-group button {
-            flex: 1;
-            min-width: 120px;
-        }
-        details {
-            margin-bottom: 1rem;
-        }
-        .error {
-            background-color: var(--pico-del-color);
-            color: white;
-            padding: 1rem;
-            border-radius: var(--pico-border-radius);
-            margin-bottom: 1rem;
-        }
-        .hidden {
-            display: none;
-        }
-        #generateBtn {
-            width: 100%;
-            margin-bottom: 1rem;
-        }
-        .account-info {
-            background-color: var(--pico-card-background-color);
-            border: 1px solid var(--pico-muted-border-color);
-            border-radius: var(--pico-border-radius);
-            padding: 1rem;
-            margin-bottom: 1rem;
-        }
-        .account-info h3 {
-            margin-top: 0;
-            margin-bottom: 0.5rem;
-        }
-        .account-info dl {
-            display: grid;
-            grid-template-columns: auto 1fr;
-            gap: 0.25rem 1rem;
-            margin: 0;
-        }
-        .account-info dt {
-            font-weight: bold;
-            color: var(--pico-muted-color);
-        }
-        .account-info dd {
-            margin: 0;
-        }
-        .qr-section {
-            text-align: center;
-            margin: 1rem 0;
-        }
-        #qrCode {
-            display: inline-block;
-            padding: 1rem;
-            background: white;
-            border-radius: var(--pico-border-radius);
-        }
-        #qrCode canvas {
-            display: block;
-        }
-        .qr-label {
-            margin-top: 0.5rem;
-            color: var(--pico-muted-color);
-            font-size: 0.875rem;
-        }
-        footer {
-            text-align: center;
-            margin-top: 2rem;
-            padding-top: 1rem;
-            border-top: 1px solid var(--pico-muted-border-color);
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V-BOV — VPN Generator</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101114;color:#f4f4f5;
+ font-family:Arial,sans-serif;padding:22px 15px;
+}
+.app{max-width:560px;margin:auto}
+header{display:flex;align-items:center;gap:13px;margin:12px 0 35px}
+.logo{
+ width:48px;height:48px;border-radius:15px;
+ background:#292d35;display:grid;place-items:center;
+ font-weight:900;font-size:19px;border:1px solid #444;
+}
+.brand{font-size:23px;font-weight:800;letter-spacing:1px}
+.sub{font-size:11px;color:#92949c;margin-top:5px}
+h1{font-size:29px;margin:0 0 9px}
+.muted{color:#9699a3;font-size:14px;line-height:1.5}
+.card{
+ background:#191b20;border:1px solid #30333b;
+ border-radius:17px;padding:19px;margin-top:17px;
+}
+button{
+ border:0;border-radius:12px;padding:15px;
+ font-size:15px;font-weight:700;cursor:pointer;
+}
+.primary{width:100%;background:#f0f0f0;color:#111;margin-top:20px}
+.secondary{background:#30333b;color:white;flex:1}
+button:disabled{opacity:.5}
+.status{color:#a7aab3;font-size:13px;margin-top:13px}
+textarea{
+ width:100%;min-height:220px;background:#101114;
+ color:#d9e0e9;border:1px solid #393d46;
+ border-radius:12px;padding:13px;font:12px monospace;
+ resize:vertical;
+}
+.row{display:flex;gap:9px;margin-top:12px}
+.hidden{display:none}
+.error{
+ background:#512b30;color:#ffd9dd;padding:13px;
+ border-radius:10px;margin-top:15px;font-size:13px;
+}
+.info{font-size:12px;color:#92949c;line-height:1.6}
+#qr{background:white;padding:12px;border-radius:12px;
+ display:inline-block;margin:12px auto}
+.center{text-align:center}
+footer{text-align:center;color:#777b84;font-size:11px;margin:30px 0}
+a{color:#bfc7d5}
+</style>
 </head>
 <body>
-    <main class="container">
-        <header>
-            <h1>WARP Config Generator</h1>
-            <p>Generate a WireGuard configuration for Cloudflare WARP. All processing happens in your browser.</p>
-        </header>
+<main class="app">
+<header>
+ <div class="logo">VB</div>
+ <div>
+  <div class="brand">V-BOV</div>
+  <div class="sub">VPN CONFIG GENERATOR</div>
+ </div>
+</header>
 
-        <button id="generateBtn">Generate WARP Config</button>
+<h1>Твой VPN. В один клик.</h1>
+<p class="muted">
+Автоматическое создание конфигурации Cloudflare WARP.
+Без ручного ввода ключей.
+</p>
 
-        <details>
-            <summary>Advanced Options</summary>
-            <form id="optionsForm">
-                <label>
-                    DNS Servers
-                    <input type="text" name="dns" value="1.1.1.1, 1.0.0.1, 2606:4700:4700::1111, 2606:4700:4700::1001">
-                </label>
-                <label>
-                    MTU
-                    <input type="number" name="mtu" value="1280">
-                </label>
-                <label>
-                    Allowed IPs
-                    <input type="text" name="allowedIps" value="0.0.0.0/0, ::/0">
-                </label>
-                <label>
-                    Persistent Keepalive (0 = disabled)
-                    <input type="number" name="keepalive" value="0" min="0">
-                </label>
-                <label>
-                    Device Type
-                    <input type="text" name="deviceType" value="Linux">
-                </label>
-                <label>
-                    Locale
-                    <input type="text" name="locale" value="en_US">
-                </label>
-            </form>
-        </details>
+<section class="card">
+ <div style="font-weight:700">Генератор WARP</div>
+ <p class="muted">
+Создадим ключи и запросим конфигурацию у Cloudflare.
+ </p>
+ <button class="primary" id="generate">Сгенерировать конфиг</button>
+ <div class="status" id="status">Готов к генерации</div>
+ <div id="error" class="error hidden"></div>
+</section>
 
-        <div id="error" class="error hidden"></div>
+<section class="card hidden" id="result">
+ <div style="font-weight:700;margin-bottom:12px">
+  Конфигурация готова
+ </div>
+ <div class="center">
+  <div id="qr"></div>
+  <p class="info">QR-код для импорта в WireGuard</p>
+ </div>
+ <textarea id="config" readonly></textarea>
+ <div class="row">
+  <button class="secondary" id="copy">Копировать</button>
+  <button class="secondary" id="download">Скачать .conf</button>
+ </div>
+</section>
 
-        <div id="outputSection" class="hidden">
-            <div id="accountInfo" class="account-info">
-                <h3>Account Info</h3>
-                <dl>
-                    <dt>Account ID</dt>
-                    <dd id="accountId">-</dd>
-                    <dt>Device ID</dt>
-                    <dd id="deviceId">-</dd>
-                    <dt>Account Type</dt>
-                    <dd id="accountType">-</dd>
-                    <dt>License</dt>
-                    <dd id="license">-</dd>
-                    <dt>Created</dt>
-                    <dd id="created">-</dd>
-                    <dt>Expires</dt>
-                    <dd id="expires">-</dd>
-                </dl>
-            </div>
+<section class="card">
+ <div style="font-weight:700;margin-bottom:8px">О проекте</div>
+ <p class="info">
+ V-BOV автоматически создаёт WireGuard-конфигурации
+ Cloudflare WARP. Ключ генерируется в браузере.
+ Приватный ключ не отправляется в запросе регистрации.
+ </p>
+ <p class="info">
+ Важно: WARP не гарантирует выбор конкретной страны
+ или постоянную доступность соединения.
+ </p>
+</section>
 
-            <div class="qr-section">
-                <div id="qrCode"></div>
-                <p class="qr-label">Scan with WireGuard mobile app</p>
-            </div>
+<footer>
+V-BOV · Бесплатный генератор<br>
+Основа: <a href="https://github.com/lanrat/wireguard-warp-generator">WireGuard WARP Generator</a> · MIT
+</footer>
+</main>
 
-            <label>
-                WireGuard Configuration
-                <textarea id="configOutput" class="config-output" readonly></textarea>
-            </label>
-            <div class="button-group">
-                <button id="copyBtn" class="secondary">Copy to Clipboard</button>
-                <button id="downloadBtn" class="secondary">Download warp.conf</button>
-            </div>
-        </div>
+<script src="wireguard.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let currentConfig = "";
 
-        <footer>
-            <p>A <a href="https://github.com/lanrat/wireguard-warp-generator/tree/main/scripts">command-line version</a> is also available.</p>
-            <p><a href="https://github.com/lanrat/wireguard-warp-generator">View source on GitHub</a></p>
-            <p>CORS proxy by <a href="https://corsfix.com">Corsfix</a></p>
-        </footer>
-    </main>
+function showError(message){
+ $("error").textContent = message;
+ $("error").classList.remove("hidden");
+}
 
-    <script src="wireguard.js"></script>
-    <script>
-        //const CORS_PROXY = 'https://corsproxy.io/?';
-        const CORS_PROXY = 'https://proxy.corsfix.com/?';
-        const WARP_API = 'https://api.cloudflareclient.com/v0a737/reg';
+$("generate").addEventListener("click", async()=>{
+ $("error").classList.add("hidden");
+ $("result").classList.add("hidden");
+ $("generate").disabled = true;
+ $("status").textContent = "Создаём ключи и регистрируем устройство...";
 
-        const generateBtn = document.getElementById('generateBtn');
-        const copyBtn = document.getElementById('copyBtn');
-        const downloadBtn = document.getElementById('downloadBtn');
-        const configOutput = document.getElementById('configOutput');
-        const outputSection = document.getElementById('outputSection');
-        const errorDiv = document.getElementById('error');
-        const optionsForm = document.getElementById('optionsForm');
-        const qrCodeDiv = document.getElementById('qrCode');
+ try{
+  if(!window.wireguard || !window.wireguard.generateKeypair){
+   throw new Error("Не найден файл wireguard.js. Проверь, что он находится рядом с index.html.");
+  }
 
-        function showError(message) {
-            errorDiv.textContent = message;
-            errorDiv.classList.remove('hidden');
-        }
+  const keys = window.wireguard.generateKeypair();
 
-        function hideError() {
-            errorDiv.classList.add('hidden');
-        }
+  const payload = {
+   key: keys.publicKey,
+   install_id: "",
+   warp_enabled: true,
+   tos: new Date().toISOString(),
+   type: "Linux",
+   locale: "en_US"
+  };
 
-        function getOptions() {
-            const formData = new FormData(optionsForm);
-            return {
-                dns: formData.get('dns'),
-                mtu: formData.get('mtu'),
-                allowedIps: formData.get('allowedIps'),
-                keepalive: formData.get('keepalive'),
-                deviceType: formData.get('deviceType'),
-                locale: formData.get('locale')
-            };
-        }
+  const response = await fetch(
+   "https://proxy.corsfix.com/?https://api.cloudflareclient.com/v0a737/reg",
+   {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(payload)
+   }
+  );
 
-        function formatDate(isoString) {
-            if (!isoString) return '-';
-            return new Date(isoString).toLocaleDateString(undefined, {
-                year: 'numeric',
-                month: 'short',
-                day: 'numeric'
-            });
-        }
+  const data = await response.json();
 
-        function displayAccountInfo(warpResponse) {
-            document.getElementById('accountId').textContent = warpResponse.account?.id || '-';
-            document.getElementById('deviceId').textContent = warpResponse.id || '-';
-            document.getElementById('accountType').textContent =
-                (warpResponse.account?.warp_plus ? 'WARP+ ' : '') +
-                (warpResponse.account?.account_type || 'free');
-            document.getElementById('license').textContent = warpResponse.account?.license || '-';
-            document.getElementById('created').textContent = formatDate(warpResponse.created);
-            document.getElementById('expires').textContent = formatDate(warpResponse.account?.ttl);
-        }
+  if(!response.ok || !data.config){
+   throw new Error(data.errors?.[0]?.message || "Cloudflare не принял регистрацию.");
+  }
 
-        async function generateQRCode(config) {
-            qrCodeDiv.innerHTML = '';
-            try {
-                await QRCode.toCanvas(qrCodeDiv.appendChild(document.createElement('canvas')), config, {
-                    width: 256,
-                    margin: 0,
-                    errorCorrectionLevel: 'M'
-                });
-            } catch (err) {
-                console.error('QR code generation failed:', err);
-                qrCodeDiv.innerHTML = '<p>QR code generation failed</p>';
-            }
-        }
+  const peer = data.config.peers[0];
+  const iface = data.config.interface;
 
-        async function registerWithWarp(publicKey, options) {
-            const payload = {
-                key: publicKey,
-                install_id: '',
-                warp_enabled: true,
-                tos: new Date().toISOString(),
-                type: options.deviceType,
-                locale: options.locale
-            };
-
-            const response = await fetch(CORS_PROXY + WARP_API, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(payload)
-            });
-
-            const data = await response.json();
-
-            if (!response.ok || data.success === false) {
-                const errorMsg = data.errors?.[0]?.message || data.error?.message || 'Unknown error';
-                throw new Error(`API Error: ${errorMsg}`);
-            }
-
-            return data;
-        }
-
-        function generateConfig(privateKey, warpResponse, options) {
-            const peer = warpResponse.config.peers[0];
-            const iface = warpResponse.config.interface;
-
-            let config = `[Interface]
-PrivateKey = ${privateKey}
-Address = ${iface.addresses.v4}/32, ${iface.addresses.v6}/128
-DNS = ${options.dns}
-MTU = ${options.mtu}
+  currentConfig =
+`[Interface]
+PrivateKey = ${keys.privateKey}
+Address = ${iface.addresses.v4}/32${iface.addresses.v6 ? ", "+iface.addresses.v6+"/128" : ""}
+DNS = 1.1.1.1, 1.0.0.1
+MTU = 1280
 
 [Peer]
 PublicKey = ${peer.public_key}
-AllowedIPs = ${options.allowedIps}
-Endpoint = ${peer.endpoint.host}`;
+AllowedIPs = 0.0.0.0/0, ::/0
+Endpoint = ${peer.endpoint.host}
+PersistentKeepalive = 25`;
 
-            if (options.keepalive && options.keepalive !== '0') {
-                config += `\nPersistentKeepalive = ${options.keepalive}`;
-            }
+  $("config").value = currentConfig;
+  $("qr").innerHTML = "";
+  await QRCode.toCanvas(
+   document.createElement("canvas"),
+   currentConfig
+  ).then(canvas=>$("qr").appendChild(canvas));
 
-            return config;
-        }
+  $("result").classList.remove("hidden");
+  $("status").textContent = "Конфигурация успешно создана.";
+  $("result").scrollIntoView({behavior:"smooth"});
 
-        generateBtn.addEventListener('click', async () => {
-            hideError();
-            generateBtn.disabled = true;
-            generateBtn.setAttribute('aria-busy', 'true');
-            generateBtn.textContent = 'Generating...';
+ }catch(error){
+  showError(error.message || "Не удалось создать конфигурацию.");
+  $("status").textContent = "Ошибка генерации.";
+ }finally{
+  $("generate").disabled = false;
+ }
+});
 
-            try {
-                // Generate WireGuard keypair
-                const keypair = window.wireguard.generateKeypair();
-                const options = getOptions();
+$("copy").addEventListener("click",async()=>{
+ try{
+  await navigator.clipboard.writeText(currentConfig);
+  $("copy").textContent = "Скопировано!";
+  setTimeout(()=>$("copy").textContent="Копировать",1800);
+ }catch(e){showError("Не удалось скопировать конфигурацию.");}
+});
 
-                // Register with Cloudflare WARP
-                const warpResponse = await registerWithWarp(keypair.publicKey, options);
-
-                // Generate config
-                const config = generateConfig(keypair.privateKey, warpResponse, options);
-
-                // Display account info
-                displayAccountInfo(warpResponse);
-
-                // Generate QR code
-                await generateQRCode(config);
-
-                // Display config
-                configOutput.value = config;
-                outputSection.classList.remove('hidden');
-            } catch (err) {
-                showError(err.message);
-                outputSection.classList.add('hidden');
-            } finally {
-                generateBtn.disabled = false;
-                generateBtn.removeAttribute('aria-busy');
-                generateBtn.textContent = 'Generate WARP Config';
-            }
-        });
-
-        copyBtn.addEventListener('click', async () => {
-            try {
-                await navigator.clipboard.writeText(configOutput.value);
-                copyBtn.textContent = 'Copied!';
-                setTimeout(() => {
-                    copyBtn.textContent = 'Copy to Clipboard';
-                }, 2000);
-            } catch (err) {
-                showError('Failed to copy to clipboard');
-            }
-        });
-
-        downloadBtn.addEventListener('click', () => {
-            const blob = new Blob([configOutput.value], { type: 'text/plain' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'warp.conf';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-        });
-    </script>
+$("download").addEventListener("click",()=>{
+ const blob = new Blob([currentConfig],{type:"text/plain"});
+ const url = URL.createObjectURL(blob);
+ const a = document.createElement("a");
+ a.href=url;
+ a.download="V-BOV-WARP.conf";
+ a.click();
+ URL.revokeObjectURL(url);
+});
+</script>
 </body>
 </html>
